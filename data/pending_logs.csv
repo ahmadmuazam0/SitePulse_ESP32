@@ -1,0 +1,1 @@
+type,device,site,worker_id,rfid,event,ts_in,ts_out,hours,late,late_deduction,overtime_hours,overtime_pay,final_pay,lat,lng,status

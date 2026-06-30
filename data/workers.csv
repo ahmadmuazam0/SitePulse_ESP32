@@ -1,0 +1,2 @@
+worker_id,name,rfid_uid,hourly_rate,active
+W001,Demo Worker,11223344,250,true
