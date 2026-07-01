@@ -1,0 +1,19 @@
+{
+  "name": "sitepulse-local-dashboard",
+  "version": "1.0.0",
+  "description": "Localhost MQTT broker, backend API, and dashboard for the SitePulse construction attendance demo.",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "simulate": "node src/simulator.js"
+  },
+  "dependencies": {
+    "aedes": "^0.51.3",
+    "cors": "^2.8.5",
+    "express": "^4.18.3",
+    "mqtt": "^5.10.1"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

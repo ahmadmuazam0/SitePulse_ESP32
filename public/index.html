@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SitePulse Dashboard</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header>
+    <div>
+      <h1>SitePulse Dashboard</h1>
+      <p>Role-based localhost dashboard for construction company, site manager, contractor, and workers.</p>
+    </div>
+    <button onclick="simulateInOut()">Simulate IN/OUT</button>
+  </header>
+
+  <section class="cards" id="summaryCards"></section>
+
+  <section class="role-switch">
+    <button class="role active" onclick="showRole('company', this)">Construction Company</button>
+    <button class="role" onclick="showRole('manager', this)">Site Setup</button>
+    <button class="role" onclick="showRole('contractor', this)">Contractor Review</button>
+    <button class="role" onclick="showRole('worker', this)">Worker View</button>
+  </section>
+
+  <main>
+    <section id="company" class="role-page active">
+      <h2>Construction Company Dashboard</h2>
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Sites</h3>
+          <table>
+            <thead><tr><th>Site</th><th>Name</th><th>Location</th><th>Manager</th><th>Contractor</th><th>Status</th></tr></thead>
+            <tbody id="companySiteRows"></tbody>
+          </table>
+        </div>
+        <div class="panel">
+          <h3>Devices</h3>
+          <table>
+            <thead><tr><th>Device</th><th>Site</th><th>Battery</th><th>Signal</th><th>Firmware</th><th>Last Seen</th><th>Status</th></tr></thead>
+            <tbody id="deviceRows"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>Live Attendance Events</h3>
+        <table>
+          <thead><tr><th>Time</th><th>Worker</th><th>Event</th><th>Site</th><th>Device</th><th>GPS</th></tr></thead>
+          <tbody id="attendanceRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="manager" class="role-page">
+      <h2>Site Setup Dashboard</h2>
+      <p class="hint">Manager can create a new site, register a device to that site, add managers/workers, and push site rules to the device.</p>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Create / Update Site</h3>
+          <form id="siteForm" class="form-grid compact">
+            <input name="siteId" placeholder="Site ID e.g. SITE_B" required />
+            <input name="siteName" placeholder="Site Name" required />
+            <input name="location" placeholder="Location" />
+            <input name="managerId" placeholder="Manager ID e.g. MGR002" />
+            <input name="contractorId" placeholder="Contractor ID e.g. CTR002" />
+            <button type="submit">Save Site</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Register Device to Site</h3>
+          <form id="deviceRegisterForm" class="form-grid compact">
+            <input name="deviceId" placeholder="Device ID e.g. SITE002" required />
+            <input name="deviceName" placeholder="Device Name e.g. Gate Terminal 2" />
+            <input name="siteId" placeholder="Assign to Site ID" required />
+            <input name="registeredBy" placeholder="Registered By e.g. MGR001" />
+            <button type="submit">Register Device + Push Config</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Add Manager RFID</h3>
+          <form id="managerForm" class="form-grid compact">
+            <input name="managerId" placeholder="Manager ID e.g. MGR002" required />
+            <input name="name" placeholder="Manager Name" required />
+            <input name="rfidUid" placeholder="Manager RFID UID" required />
+            <input name="pin" placeholder="PIN" value="1234" required />
+            <input name="siteId" placeholder="Site ID" value="SITE_A" required />
+            <input name="deviceId" placeholder="Target Device Optional" />
+            <button type="submit">Save Manager + Push to Device</button>
+          </form>
+        </div>
+
+        <div class="panel">
+          <h3>Add / Update Worker</h3>
+          <form id="workerForm" class="form-grid compact">
+            <input name="workerId" placeholder="Worker ID e.g. W004" required />
+            <input name="name" placeholder="Worker Name" required />
+            <input name="rfidUid" placeholder="Worker RFID UID" />
+            <input name="hourlyRate" type="number" placeholder="Hourly Rate" required />
+            <input name="siteId" placeholder="Site ID" value="SITE_A" required />
+            <input name="deviceId" placeholder="Target Device Optional" />
+            <button type="submit">Save Worker + Push to Site Device</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Site Rules</h3>
+        <form id="rulesForm" class="form-grid">
+          <input name="siteId" placeholder="Site ID" value="SITE_A" required />
+          <input name="deviceId" placeholder="Target Device Optional; blank = all devices on site" />
+          <label>Shift Start <input name="shiftStart" type="time" value="08:00" /></label>
+          <label>Shift End <input name="shiftEnd" type="time" value="17:00" /></label>
+          <label>Grace Minutes <input name="graceMinutes" type="number" value="15" /></label>
+          <label>Fixed Late Deduction <input name="fixedLateDeduction" type="number" value="100" /></label>
+          <label>Full Day Hours <input name="fullDayHours" type="number" value="8" step="0.25" /></label>
+          <label>Half Day Min Hours <input name="halfDayMinHours" type="number" value="4" step="0.25" /></label>
+          <label>OT Grace Minutes <input name="overtimeGraceMinutes" type="number" value="15" /></label>
+          <label>OT Rate / Hour <input name="overtimeRate" type="number" value="350" /></label>
+          <label>LCD Timeout Sec <input name="lcdTimeoutSec" type="number" value="30" /></label>
+          <button type="submit">Save Rules + Publish Config</button>
+        </form>
+        <pre id="rulesPreview"></pre>
+      </div>
+
+      <div class="grid-2">
+        <div class="panel">
+          <h3>Managers</h3>
+          <table><thead><tr><th>ID</th><th>Name</th><th>RFID</th><th>Site</th><th>Active</th></tr></thead><tbody id="managerRows"></tbody></table>
+        </div>
+        <div class="panel">
+          <h3>Workers</h3>
+          <table><thead><tr><th>ID</th><th>Name</th><th>RFID</th><th>Rate</th><th>Site</th><th>Active</th></tr></thead><tbody id="workerRows"></tbody></table>
+        </div>
+      </div>
+    </section>
+
+    <section id="contractor" class="role-page">
+      <h2>Contractor Review Dashboard</h2>
+      <p class="hint">Contractor reviews attendance, work done, overtime, deduction, and approves the payable wage.</p>
+      <div class="panel">
+        <h3>Pending / Completed Sessions</h3>
+        <table>
+          <thead>
+            <tr><th>Worker</th><th>Site</th><th>IN</th><th>OUT</th><th>Hours</th><th>Status</th><th>OT</th><th>Late Deduction</th><th>Estimated Wage</th><th>Approval</th><th>Action</th></tr>
+          </thead>
+          <tbody id="sessionRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="worker" class="role-page">
+      <h2>Worker View</h2>
+      <p class="hint">Demo worker portal. In production this would require worker ID + PIN/phone verification.</p>
+      <form id="workerLookupForm" class="form-inline">
+        <input name="workerId" placeholder="Enter Worker ID e.g. W001" value="W001" />
+        <button type="submit">View Worker Records</button>
+      </form>
+      <div class="panel">
+        <h3 id="workerPortalTitle">Worker Records</h3>
+        <table>
+          <thead><tr><th>Site</th><th>IN</th><th>OUT</th><th>Hours</th><th>Status</th><th>Wage</th><th>Approval</th><th>Payment</th></tr></thead>
+          <tbody id="workerPortalRows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
